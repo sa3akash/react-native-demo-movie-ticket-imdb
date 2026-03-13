@@ -9,7 +9,8 @@ type TabParamList = {
 
 type RootStackParamList = {
   TabNavigator: NavigatorScreenParams<TabParamList>;
-  MovieDetails: { movieId: string; movieTitle: string };
+  MovieDetails: { movieId: number; movieTitle: string; type: 'movie' | 'tv' };
+  TVDetails: { tvId: number; tvTitle: string };
   SeatBooking: { movieId: string; seatCount: number };
   ActorDetails: { personId: number; personName: string };
 };

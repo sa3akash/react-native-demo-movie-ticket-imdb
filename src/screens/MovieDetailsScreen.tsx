@@ -19,7 +19,14 @@ import {
   getMovieImagesList,
   getMovieVideosList,
   getSimilarMoviesList,
+  getMovieReviews,
+  getMovieRecommendations,
+  getMovieWatchProvidersList,
+  getMovieExternalIds,
 } from '../api/data';
+import ReviewCard from '../components/ReviewCard';
+import WatchProviderList from '../components/WatchProviderList';
+import ExternalLinks from '../components/ExternalLinks';
 import { baseImagePath } from '../api/apiCall';
 import AppHeader from '../components/AppHeader';
 import LinearGradient from 'react-native-linear-gradient';
@@ -32,11 +39,17 @@ import MediaModal from '../components/MediaModal';
 const { width } = Dimensions.get('window');
 
 const MovieDetailsScreen = ({ navigation, route }: any) => {
+  const { movieId } = route.params;
   const [movieData, setMovieData] = useState<any>(undefined);
   const [movieCastData, setMovieCastData] = useState<any>(undefined);
   const [similarMoviesList, setSimilarMoviesList] = useState<any>(undefined);
   const [movieImagesData, setMovieImagesData] = useState<any>(undefined);
   const [movieVideosData, setMovieVideosData] = useState<any>(undefined);
+  const [recommendationsList, setRecommendationsList] =
+    useState<any>(undefined);
+  const [movieReviewsData, setMovieReviewsData] = useState<any>(undefined);
+  const [watchProviders, setWatchProviders] = useState<any>(undefined);
+  const [externalIds, setExternalIds] = useState<any>(undefined);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState<'image' | 'video'>('image');
@@ -45,55 +58,64 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
 
   useEffect(() => {
     (async () => {
-      const tempMovieData = await getMovieDetailsList(route.params.movieId);
-      setMovieData(tempMovieData);
+      const [
+        details,
+        cast,
+        images,
+        videos,
+        similar,
+        recommendations,
+        reviews,
+        providers,
+        externals,
+      ] = await Promise.all([
+        getMovieDetailsList(movieId),
+        getMovieCastDetailsList(movieId),
+        getMovieImagesList(movieId),
+        getMovieVideosList(movieId),
+        getSimilarMoviesList(movieId),
+        getMovieRecommendations(movieId),
+        getMovieReviews(movieId),
+        getMovieWatchProvidersList(movieId),
+        getMovieExternalIds(movieId),
+      ]);
 
-      const tempMovieCastData = await getMovieCastDetailsList(
-        route.params.movieId,
+      setMovieData(details);
+      setMovieCastData(cast.cast);
+      setMovieImagesData(images.backdrops);
+      setMovieVideosData(videos.results);
+      setSimilarMoviesList(similar.results);
+      setRecommendationsList(recommendations.results);
+      setMovieReviewsData(reviews.results);
+      setWatchProviders(
+        providers.results?.US ||
+          providers.results?.IN ||
+          Object.values(providers.results || {})[0],
       );
-      setMovieCastData(tempMovieCastData.cast);
-
-      const tempSimilarMoviesData = await getSimilarMoviesList(
-        route.params.movieId,
-      );
-      setSimilarMoviesList(tempSimilarMoviesData.results);
-
-      const tempMovieImagesData = await getMovieImagesList(
-        route.params.movieId,
-      );
-      setMovieImagesData(tempMovieImagesData.backdrops);
-
-      const tempMovieVideosData = await getMovieVideosList(
-        route.params.movieId,
-      );
-      setMovieVideosData(tempMovieVideosData.results);
+      setExternalIds(externals);
     })();
-  }, [route.params.movieId]);
+  }, [movieId]);
 
   if (
-    movieData === undefined &&
-    movieData === null &&
-    movieCastData === undefined &&
+    movieData === undefined ||
+    movieData === null ||
+    movieCastData === undefined ||
     movieCastData === null
   ) {
     return (
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.scrollViewContainer}
-        bounces={false}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={styles.container}>
+        <StatusBar hidden />
         <View style={styles.appHeaderContainer}>
           <AppHeader
             name="close"
-            header={'Movie Details'}
+            header={''}
             action={() => navigation.goBack()}
           />
         </View>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={COLORS.Orange} />
         </View>
-      </ScrollView>
+      </View>
     );
   }
 
@@ -144,45 +166,47 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
       <View style={styles.timeContainer}>
         <CustomIcon name="clock" style={styles.clockIcon} />
         <Text style={styles.runtimeText}>
-          {Math.floor(movieData?.runtime / 60)}h{' '}
-          {Math.floor(movieData?.runtime % 60)}m
+          {Math.floor(movieData?.runtime / 60)}h {movieData?.runtime % 60}m
         </Text>
       </View>
 
       <View>
         <Text style={styles.title}>{movieData?.original_title}</Text>
-        <View style={styles.genreContainer}>
-          {movieData?.genres.map((item: any) => {
-            return (
-              <TouchableOpacity
-                key={item.id}
-                onPress={() => {
-                  navigation.navigate('Search', {search: item.name});
-                }}>
-                <View style={styles.genreBox}>
+        {movieData?.genres && (
+          <View style={styles.genreContainer}>
+            {movieData?.genres.map((item: any) => {
+              return (
+                <View key={item.id} style={styles.genreBox}>
                   <Text style={styles.genreText}>{item.name}</Text>
                 </View>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-        {movieData?.tagline ? (
+              );
+            })}
+          </View>
+        )}
+        {movieData?.tagline && (
           <Text style={styles.tagline}>{movieData?.tagline}</Text>
-        ) : null}
+        )}
+        <ExternalLinks
+          imdbId={externalIds?.imdb_id}
+          facebookId={externalIds?.facebook_id}
+          instagramId={externalIds?.instagram_id}
+          twitterId={externalIds?.twitter_id}
+        />
       </View>
 
       <View style={styles.infoContainer}>
         <View style={styles.rateContainer}>
           <CustomIcon name="star" style={styles.starIcon} />
-          <Text style={styles.descriptionText}>
+          <Text style={styles.runtimeText}>
             {movieData?.vote_average.toFixed(1)} ({movieData?.vote_count})
           </Text>
-          <Text style={styles.descriptionText}>
-            {movieData?.release_date.substring(0, 4)}
+          <Text style={styles.runtimeText}>
+            &nbsp;/&nbsp;{movieData?.release_date.substring(0, 4)}
           </Text>
         </View>
         <CategoryHeader title="Storyline" />
         <Text style={styles.descriptionText}>{movieData?.overview}</Text>
+        <WatchProviderList providers={watchProviders || {}} />
       </View>
 
       {movieData?.production_countries?.length > 0 ||
@@ -255,6 +279,32 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
           )}
         />
 
+        {movieReviewsData?.length > 0 && (
+          <View>
+            <CategoryHeader title="Reviews" />
+            <FlatList
+              data={movieReviewsData}
+              keyExtractor={(item: any) => item.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.castContainer}
+              renderItem={({ item, index }) => (
+                <View
+                  style={index === 0 ? { marginLeft: SPACING.space_24 } : {}}
+                >
+                  <ReviewCard
+                    author={item.author}
+                    avatarPath={item.author_details?.avatar_path}
+                    rating={item.author_details?.rating}
+                    content={item.content}
+                    createdAt={item.created_at}
+                  />
+                </View>
+              )}
+            />
+          </View>
+        )}
+
         {movieImagesData?.length > 0 ? (
           <View>
             <CategoryHeader title="Gallery" />
@@ -262,7 +312,7 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
               data={movieImagesData}
               keyExtractor={(item: any, index: number) => index.toString()}
               horizontal
-              contentContainerStyle={styles.castContainer}
+              contentContainerStyle={styles.containerGap36}
               showsHorizontalScrollIndicator={false}
               renderItem={({ item, index }) => (
                 <TouchableOpacity
@@ -271,16 +321,9 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
                     setInitialImageIndex(index);
                     setModalVisible(true);
                   }}
-                  style={[
-                    styles.galleryImageContainer,
-                    index === 0 ? { marginLeft: SPACING.space_24 } : {},
-                    index === movieImagesData?.length - 1
-                      ? { marginRight: SPACING.space_24 }
-                      : {},
-                  ]}
                 >
                   <Image
-                    source={{ uri: baseImagePath('w780', item.file_path) }}
+                    source={{ uri: baseImagePath('w342', item.file_path) }}
                     style={styles.galleryImage}
                   />
                 </TouchableOpacity>
@@ -296,37 +339,25 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
               data={movieVideosData}
               keyExtractor={(item: any) => item.id}
               horizontal
-              contentContainerStyle={styles.castContainer}
+              contentContainerStyle={styles.containerGap36}
               showsHorizontalScrollIndicator={false}
-              renderItem={({ item, index }) => (
+              renderItem={({ item }) => (
                 <TouchableOpacity
                   onPress={() => {
                     setModalType('video');
                     setSelectedVideoKey(item.key);
                     setModalVisible(true);
                   }}
-                  style={[
-                    styles.videoContainer,
-                    index === 0 ? { marginLeft: SPACING.space_24 } : {},
-                    index === movieVideosData?.length - 1
-                      ? { marginRight: SPACING.space_24 }
-                      : {},
-                  ]}
                 >
-                  <ImageBackground
-                    source={{
-                      uri: `https://img.youtube.com/vi/${item.key}/hqdefault.jpg`,
-                    }}
-                    style={styles.videoThumb}
-                  >
-                    <View style={styles.playIconContainer}>
-                      <CustomIcon name="radio" style={styles.playIcon} />
-                    </View>
-                  </ImageBackground>
-                  <Text style={styles.videoTitle} numberOfLines={2}>
-                    {item.name}
-                  </Text>
-                  <Text style={styles.videoType}>{item.type}</Text>
+                  <View style={styles.videoCard}>
+                    <Image
+                      source={{
+                        uri: `https://img.youtube.com/vi/${item.key}/mqdefault.jpg`,
+                      }}
+                      style={styles.videoThumbnail}
+                    />
+                    <CustomIcon name="radio" style={styles.playIcon} />
+                  </View>
                 </TouchableOpacity>
               )}
             />
@@ -349,6 +380,34 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
                   cardWidth={width / 3}
                   isFirstCard={index === 0}
                   isLastCard={index === similarMoviesList?.length - 1}
+                  handlePress={() => {
+                    navigation.push('MovieDetails', {
+                      movieId: item.id,
+                      movieTitle: item.original_title,
+                    });
+                  }}
+                />
+              )}
+            />
+          </View>
+        ) : null}
+
+        {recommendationsList?.length > 0 ? (
+          <View>
+            <CategoryHeader title="Recommended for You" />
+            <FlatList
+              data={recommendationsList}
+              keyExtractor={(item: any) => item.id}
+              horizontal
+              contentContainerStyle={styles.castContainer}
+              renderItem={({ item, index }) => (
+                <SubMovieCard
+                  title={item.original_title}
+                  imageUrl={baseImagePath('w342', item.poster_path)}
+                  shouldMarginatedEnd={true}
+                  cardWidth={width / 3}
+                  isFirstCard={index === 0}
+                  isLastCard={index === recommendationsList?.length - 1}
                   handlePress={() => {
                     navigation.push('MovieDetails', {
                       movieId: item.id,
@@ -405,11 +464,12 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   cardImage: {
-    width: '60%',
+    width: width * 0.4,
     aspectRatio: 200 / 300,
     position: 'absolute',
     bottom: 0,
     alignSelf: 'center',
+    borderRadius: SPACING.space_20,
   },
   imageHeaderBar: {
     flexDirection: 'row',
@@ -451,11 +511,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   genreBox: {
-    borderColor: COLORS.WhiteRGBA50,
-    borderWidth: 1,
     paddingVertical: SPACING.space_4,
     paddingHorizontal: SPACING.space_10,
-    borderRadius: SPACING.space_24,
+    borderWidth: 1,
+    borderColor: COLORS.WhiteRGBA15,
+    borderRadius: SPACING.space_20,
+    margin: SPACING.space_4,
+    backgroundColor: COLORS.WhiteRGBA15,
   },
   genreText: {
     fontFamily: FONTFAMILY.poppins_regular,
@@ -526,47 +588,24 @@ const styles = StyleSheet.create({
     fontSize: FONTSIZE.size_12,
     color: COLORS.White,
   },
-  galleryImageContainer: {
-    width: width * 0.6,
-    aspectRatio: 16 / 9,
-    borderRadius: SPACING.space_15,
-    overflow: 'hidden',
-    backgroundColor: COLORS.WhiteRGBA15,
-  },
   galleryImage: {
-    width: '100%',
-    height: '100%',
-  },
-  videoContainer: {
-    width: width * 0.5,
-    gap: SPACING.space_8,
-  },
-  videoThumb: {
-    width: '100%',
+    width: 150,
     aspectRatio: 16 / 9,
-    borderRadius: SPACING.space_15,
+    borderRadius: SPACING.space_10,
+  },
+  videoCard: {
+    width: 180,
+    aspectRatio: 16 / 9,
+    borderRadius: SPACING.space_10,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  playIconContainer: {
-    backgroundColor: COLORS.Orange,
-    padding: SPACING.space_10,
-    borderRadius: SPACING.space_24 * 2,
-  },
-  playIcon: {
-    fontSize: FONTSIZE.size_20,
-    color: COLORS.White,
-  },
-  videoTitle: {
-    fontFamily: FONTFAMILY.poppins_medium,
-    fontSize: FONTSIZE.size_12,
-    color: COLORS.White,
-  },
-  videoType: {
-    fontFamily: FONTFAMILY.poppins_regular,
-    fontSize: FONTSIZE.size_10,
-    color: COLORS.WhiteRGBA50,
+  videoThumbnail: { width: '100%', height: '100%', position: 'absolute' },
+  playIcon: { fontSize: FONTSIZE.size_30, color: COLORS.White },
+  containerGap36: {
+    gap: SPACING.space_36,
+    paddingHorizontal: SPACING.space_36,
   },
 });
 

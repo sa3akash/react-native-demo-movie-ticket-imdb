@@ -7,33 +7,52 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
   Dimensions,
 } from 'react-native';
-import { getPersonCreditsList, getPersonDetailsList } from '../api/data';
+import {
+  getPersonDetailsList,
+  getPersonExternalIds,
+  getPersonImages,
+  getPersonMovieCredits,
+  getPersonTVCredits,
+} from '../api/data';
 import { baseImagePath } from '../api/apiCall';
 import { COLORS, FONTFAMILY, FONTSIZE, SPACING } from '../themes/theme';
 import AppHeader from '../components/AppHeader';
 import CategoryHeader from '../components/CategoryHeader';
 import SubMovieCard from '../components/SubMovieCard';
+import ExternalLinks from '../components/ExternalLinks';
+import MediaModal from '../components/MediaModal';
 
 const { width } = Dimensions.get('window');
 
 const ActorDetailsScreen = ({ navigation, route }: any) => {
   const [actorData, setActorData] = useState<any>(undefined);
-  const [actorCredits, setActorCredits] = useState<any>(undefined);
+  const [movieCredits, setMovieCredits] = useState<any>(undefined);
+  const [tvCredits, setTVCredits] = useState<any>(undefined);
+  const [externalIds, setExternalIds] = useState<any>(undefined);
+  const [actorImages, setActorImages] = useState<any>(undefined);
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [initialImageIndex, setInitialImageIndex] = useState(0);
 
   useEffect(() => {
     (async () => {
-      const tempActorData = await getPersonDetailsList(route.params.personId);
-      setActorData(tempActorData);
+      const [details, movieC, tvC, externals, images] = await Promise.all([
+        getPersonDetailsList(route.params.personId),
+        getPersonMovieCredits(route.params.personId),
+        getPersonTVCredits(route.params.personId),
+        getPersonExternalIds(route.params.personId),
+        getPersonImages(route.params.personId),
+      ]);
 
-      const tempActorCredits = await getPersonCreditsList(route.params.personId);
-      setActorCredits(
-        tempActorCredits.cast.sort(
-          (a: any, b: any) => b.popularity - a.popularity,
-        ),
-      );
+      setActorData(details);
+      setMovieCredits(movieC.cast.sort((a: any, b: any) => b.popularity - a.popularity));
+      setTVCredits(tvC.cast.sort((a: any, b: any) => b.popularity - a.popularity));
+      setExternalIds(externals);
+      setActorImages(images.profiles);
     })();
   }, [route.params.personId]);
 
@@ -80,9 +99,20 @@ const ActorDetailsScreen = ({ navigation, route }: any) => {
           <Text style={styles.birthday}>
             Born: {actorData?.birthday || 'N/A'}
           </Text>
+          {actorData?.deathday && (
+            <Text style={styles.birthday}>
+              Died: {actorData?.deathday}
+            </Text>
+          )}
           <Text style={styles.placeOfBirth}>
             {actorData?.place_of_birth || 'N/A'}
           </Text>
+          <ExternalLinks
+            imdbId={externalIds?.imdb_id}
+            facebookId={externalIds?.facebook_id}
+            instagramId={externalIds?.instagram_id}
+            twitterId={externalIds?.twitter_id}
+          />
         </View>
       </View>
 
@@ -93,32 +123,101 @@ const ActorDetailsScreen = ({ navigation, route }: any) => {
         </Text>
       </View>
 
-      <View>
-        <CategoryHeader title="Filmography" />
-        <FlatList
-          data={actorCredits}
-          keyExtractor={(item: any) => item.id.toString()}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.creditsContainer}
-          renderItem={({ item, index }) => (
-            <SubMovieCard
-              title={item.title || item.name}
-              imageUrl={baseImagePath('w342', item.poster_path)}
-              shouldMarginatedEnd={true}
-              cardWidth={width / 3}
-              isFirstCard={index === 0}
-              isLastCard={index === actorCredits?.length - 1}
-              handlePress={() => {
-                navigation.push('MovieDetails', {
-                  movieId: item.id,
-                  movieTitle: item.title || item.name,
-                });
-              }}
-            />
-          )}
-        />
-      </View>
+      {actorImages?.length > 0 && (
+        <View>
+          <CategoryHeader title="Photos" />
+          <FlatList
+            data={actorImages}
+            keyExtractor={(item: any) => item?.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.creditsContainer}
+            renderItem={({item, index}) => (
+              <TouchableOpacity
+                onPress={() => {
+                  setInitialImageIndex(index);
+                  setModalVisible(true);
+                }}
+                style={[
+                  styles.galleryImageContainer,
+                  index === 0 ? {marginLeft: SPACING.space_36} : {},
+                  index === actorImages.length - 1 ? {marginRight: SPACING.space_36} : {},
+                ]}>
+                <Image
+                  source={{uri: baseImagePath('w342', item.file_path)}}
+                  style={styles.galleryImage}
+                />
+              </TouchableOpacity>
+            )}
+          />
+        </View>
+      )}
+
+      {movieCredits?.length > 0 && (
+        <View>
+          <CategoryHeader title="Movie Credits" />
+          <FlatList
+            data={movieCredits}
+            keyExtractor={(item: any) => item.id.toString() + '-movie'}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.creditsContainer}
+            renderItem={({ item, index }) => (
+              <SubMovieCard
+                title={item.title}
+                imageUrl={baseImagePath('w342', item.poster_path)}
+                shouldMarginatedEnd={true}
+                cardWidth={width / 3}
+                isFirstCard={index === 0}
+                isLastCard={index === movieCredits?.length - 1}
+                handlePress={() => {
+                  navigation.push('MovieDetails', {
+                    movieId: item.id,
+                    movieTitle: item.title,
+                  });
+                }}
+              />
+            )}
+          />
+        </View>
+      )}
+
+      {tvCredits?.length > 0 && (
+        <View>
+          <CategoryHeader title="TV Credits" />
+          <FlatList
+            data={tvCredits}
+            keyExtractor={(item: any) => item.id.toString() + '-tv'}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.creditsContainer}
+            renderItem={({ item, index }) => (
+              <SubMovieCard
+                title={item.name}
+                imageUrl={baseImagePath('w342', item.poster_path)}
+                shouldMarginatedEnd={true}
+                cardWidth={width / 3}
+                isFirstCard={index === 0}
+                isLastCard={index === tvCredits?.length - 1}
+                handlePress={() => {
+                  navigation.push('TVDetails', {
+                    tvId: item.id,
+                    tvTitle: item.name,
+                  });
+                }}
+              />
+            )}
+          />
+        </View>
+      )}
+
+      <MediaModal
+        isOpen={modalVisible}
+        onClose={() => setModalVisible(false)}
+        type="image"
+        images={actorImages}
+        initialIndex={initialImageIndex}
+      />
     </ScrollView>
   );
 };
@@ -179,8 +278,18 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   creditsContainer: {
-    gap: SPACING.space_24,
-    paddingBottom: SPACING.space_36,
+    gap: SPACING.space_36,
+  },
+  galleryImageContainer: {
+    width: width * 0.4,
+    aspectRatio: 2 / 3,
+    borderRadius: SPACING.space_15,
+    overflow: 'hidden',
+    backgroundColor: COLORS.WhiteRGBA15,
+  },
+  galleryImage: {
+    width: '100%',
+    height: '100%',
   },
 });
 
