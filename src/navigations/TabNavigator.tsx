@@ -24,9 +24,14 @@ const TabNavigator = () => {
           borderTopWidth: 0,
           height: SPACING.space_10 * 10,
         },
+        tabBarItemStyle: {
+          height: '100%',
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
         tabBarIconStyle: {
           width: SPACING.space_10 * 5,
-          height: SPACING.space_10 * 7,
+          height: SPACING.space_10 * 5,
         },
       }}
     >

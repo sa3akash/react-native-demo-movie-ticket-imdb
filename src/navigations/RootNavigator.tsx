@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import TabNavigator from './TabNavigator';
 import MovieDetailsScreen from '../screens/MovieDetailsScreen';
 import SeatBookingScreen from '../screens/SeatBookingScreen';
+import ActorDetailsScreen from '../screens/ActorDetailsScreen';
 
 
 const Stack = createNativeStackNavigator();
@@ -29,6 +30,13 @@ const StackNavigator = () => {
         component={SeatBookingScreen}
         options={{
           animation: 'slide_from_bottom',
+        }}
+      />
+      <Stack.Screen
+        name="ActorDetails"
+        component={ActorDetailsScreen}
+        options={{
+          animation: 'slide_from_right',
         }}
       />
     </Stack.Navigator>

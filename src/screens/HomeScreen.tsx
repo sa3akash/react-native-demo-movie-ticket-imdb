@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react';
 import {
   getNowPlayingMoviesList,
   getPopularMoviesList,
+  getTrandingMoviesList,
   getUpcomingMoviesList,
 } from '../api/data';
 import { COLORS, SPACING } from '../themes/theme';
@@ -33,6 +34,8 @@ const HomeScreen = () => {
 
   const [popularMoviesList, setPopularMoviesList] = React.useState<any>([]);
 
+  const [trandingMoviesList, setTrandingMoviesList] = React.useState<any>([]);
+
   const [loading, setLoading] = useState(true);
 
   const navigation = useNavigation();
@@ -42,11 +45,13 @@ const HomeScreen = () => {
       getNowPlayingMoviesList(),
       getUpcomingMoviesList(),
       getPopularMoviesList(),
+      getTrandingMoviesList(),
     ])
-      .then(([nowPlaying, upcoming, popular]) => {
+      .then(([nowPlaying, upcoming, popular, tranding]) => {
         setNowPlayingMoviesList(nowPlaying.results);
         setUpcomingMoviesList(upcoming.results);
         setPopularMoviesList(popular.results);
+        setTrandingMoviesList(tranding.results);
         setLoading(false); // Only set to false after the results arrive
       })
       .catch(error => {
@@ -92,7 +97,11 @@ const HomeScreen = () => {
       <FlatList
         horizontal
         data={nowPlayingMoviesList}
-        contentContainerStyle={styles.subMovieCardContainer}
+        contentContainerStyle={styles.nowPlayingContainer}
+        snapToInterval={width * 0.7 + SPACING.space_36}
+        decelerationRate="fast"
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
         keyExtractor={item => item.id}
         renderItem={({ item, index }) => (
           <MovieCard
@@ -101,7 +110,7 @@ const HomeScreen = () => {
             shouldMarginatedEnd={false}
             cardWidth={width * 0.7}
             isFirstCard={index === 0}
-            isLastCard={index === upcomingMoviesList.length - 1}
+            isLastCard={index === nowPlayingMoviesList.length - 1}
             handlePress={() => {
               navigation.navigate('MovieDetails', {
                 movieId: item.id,
@@ -120,6 +129,33 @@ const HomeScreen = () => {
         data={popularMoviesList}
         contentContainerStyle={styles.subMovieCardContainer}
         keyExtractor={item => item.id}
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
+        renderItem={({ item, index }) => (
+          <SubMovieCard
+            title={item.original_title}
+            imageUrl={baseImagePath('w342', item.poster_path)}
+            shouldMarginatedEnd={true}
+            cardWidth={width / 3}
+            isFirstCard={index === 0}
+            isLastCard={index === upcomingMoviesList.length - 1}
+            handlePress={() => {
+              navigation.navigate('MovieDetails', {
+                movieId: item.id,
+                movieTitle: item.original_title,
+              });
+            }}
+          />
+        )}
+      />
+      <CategoryHeader title="Tranding" />
+      <FlatList
+        horizontal
+        data={trandingMoviesList}
+        contentContainerStyle={styles.subMovieCardContainer}
+        keyExtractor={item => item.id}
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
         renderItem={({ item, index }) => (
           <SubMovieCard
             title={item.original_title}
@@ -143,6 +179,8 @@ const HomeScreen = () => {
         data={upcomingMoviesList}
         contentContainerStyle={styles.subMovieCardContainer}
         keyExtractor={item => item.id}
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
         renderItem={({ item, index }) => (
           <SubMovieCard
             title={item.original_title}
@@ -188,6 +226,10 @@ const styles = StyleSheet.create({
   },
 
   subMovieCardContainer: {
-    gap: SPACING.space_32,
+    gap: SPACING.space_36,
+  },
+  nowPlayingContainer: {
+    gap: SPACING.space_36,
+    paddingHorizontal: (width - width * 0.7) / 2,
   },
 });

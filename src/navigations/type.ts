@@ -11,6 +11,7 @@ type RootStackParamList = {
   TabNavigator: NavigatorScreenParams<TabParamList>;
   MovieDetails: { movieId: string; movieTitle: string };
   SeatBooking: { movieId: string; seatCount: number };
+  ActorDetails: { personId: number; personName: string };
 };
 
 // Update the global augmentation to include BOTH
