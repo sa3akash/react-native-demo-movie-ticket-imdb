@@ -8,8 +8,6 @@ import UserAccountScreen from '../screens/UserAccountScreen';
 import { COLORS, SPACING } from '../themes/theme';
 import { HomeIcon, SearchIcon, TicketIcon, UserIcon } from './Icon';
 
-
-
 const Tab = createBottomTabNavigator();
 
 const TabNavigator = () => {

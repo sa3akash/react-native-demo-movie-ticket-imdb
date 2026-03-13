@@ -10,11 +10,12 @@ import CategoryHeader from './CategoryHeader';
 import SubMovieCard from './SubMovieCard';
 import WideMovieCard from './WideMovieCard';
 import RankingCard from './RankingCard';
+import BannerCard from './BannerCard';
 import { baseImagePath } from '../api/apiCall';
 
 const { width } = Dimensions.get('window');
 
-type SectionVariant = 'poster' | 'wide' | 'ranking';
+type SectionVariant = 'poster' | 'wide' | 'ranking' | 'banner';
 
 interface MovieSectionProps {
   title: string;
@@ -68,6 +69,16 @@ const MovieSection = ({
             vote_average={item.vote_average}
           />
         );
+      case 'banner':
+        return (
+          <BannerCard
+            title={item.original_title || item.original_name}
+            imageUrl={baseImagePath('w780', item.backdrop_path)}
+            vote_average={item.vote_average}
+            handlePress={() => handlePress(item)}
+            label={index === 0 ? 'Featured' : undefined}
+          />
+        );
       case 'poster':
       default:
         return (
@@ -76,6 +87,7 @@ const MovieSection = ({
             imageUrl={baseImagePath('w342', item.poster_path)}
             cardWidth={width / 3}
             handlePress={() => handlePress(item)}
+            vote_average={item.vote_average}
           />
         );
     }
@@ -99,6 +111,7 @@ const MovieSection = ({
         renderItem={renderCard}
         snapToInterval={
             variant === 'wide' ? (width * 0.75) + SPACING.space_20 : 
+            variant === 'banner' ? (width * 0.85) + SPACING.space_20 : 
             variant === 'poster' ? (width / 3) + SPACING.space_20 :
             undefined
         }

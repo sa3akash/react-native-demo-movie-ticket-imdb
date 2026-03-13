@@ -2,7 +2,6 @@ import {
   ActivityIndicator,
   RefreshControl,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -34,6 +33,13 @@ import GenreFilter from '../components/GenreFilter';
 import HomeSkeleton from '../components/HomeSkeleton';
 import CategoryHeader from '../components/CategoryHeader';
 import FeaturedHero from '../components/FeaturedHero';
+import QuickActionsBar from '../components/QuickActionsBar';
+import AdBanner from '../components/AdBanner';
+import NewsletterSection from '../components/NewsletterSection';
+import LoyaltyCard from '../components/LoyaltyCard';
+import TrailerSection from '../components/TrailerSection';
+import NewsSection from '../components/NewsSection';
+import SpotlightSection from '../components/SpotlightSection';
 
 const { width } = Dimensions.get('window');
 
@@ -99,9 +105,10 @@ const HomeScreen = () => {
     const fetchTrending = async () => {
       setLoadingTrending(true);
       try {
-        const data = category === 'movie' 
-          ? await getTrendingMoviesList(trendingTime) 
-          : await getTrendingTVList(trendingTime);
+        const data =
+          category === 'movie'
+            ? await getTrendingMoviesList(trendingTime)
+            : await getTrendingTVList(trendingTime);
         setTrendingList(data.results);
       } catch (e) {
         console.error(e);
@@ -119,8 +126,17 @@ const HomeScreen = () => {
       try {
         const isMovie = category === 'movie';
         const [
-          popular, topRated, upcoming,
-          action, animation, comedy, drama, horror, scifi, doc, mystery
+          popular,
+          topRated,
+          upcoming,
+          action,
+          animation,
+          comedy,
+          drama,
+          horror,
+          scifi,
+          doc,
+          mystery,
         ] = await Promise.all([
           isMovie ? getPopularMoviesList() : getPopularTVList(),
           isMovie ? getTopRatedMoviesList() : getTopRatedTVList(),
@@ -195,12 +211,11 @@ const HomeScreen = () => {
 
   return (
     <View style={styles.container}>
-      <StatusBar hidden />
       <HomeHeader
         selectedCategory={category}
         onSelectCategory={(cat: any) => {
           setCategory(cat);
-          setHeroList([]); 
+          setHeroList([]);
           setSelectedGenre(0);
         }}
         searchHandler={searchMovies}
@@ -218,6 +233,13 @@ const HomeScreen = () => {
           />
         }
       >
+        {/* 0. Personalized Greeting */}
+        {/* <GreetingHeader
+          userName="Shakil"
+          userAvatar="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+          onProfilePress={() => navigation.navigate('UserAccount')}
+        /> */}
+
         {/* 1. Cinematic Featured Hero */}
         {loadingHero ? (
           <View style={styles.sectionLoader}>
@@ -232,7 +254,9 @@ const HomeScreen = () => {
           />
         )}
 
-        <View style={styles.contentGap} />
+        <LoyaltyCard />
+
+        <QuickActionsBar />
 
         <GenreFilter
           genres={genres}
@@ -260,7 +284,9 @@ const HomeScreen = () => {
 
         {/* 3. Trending Section */}
         <View style={styles.trendingHeaderControl}>
-          <CategoryHeader title={category === 'movie' ? 'Trending' : 'Trending Shows'} />
+          <CategoryHeader
+            title={category === 'movie' ? 'Trending' : 'Trending Shows'}
+          />
           <View style={styles.toggleContainer}>
             <TouchableOpacity
               onPress={() => setTrendingTime('day')}
@@ -296,116 +322,155 @@ const HomeScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
-        
+
         {loadingTrending ? (
-             <View style={styles.subSectionLoader}>
-                <ActivityIndicator size="small" color={COLORS.Orange} />
-             </View>
+          <View style={styles.subSectionLoader}>
+            <ActivityIndicator size="small" color={COLORS.Orange} />
+          </View>
         ) : (
-            <MovieSection
-                title=""
-                hideHeader={true}
-                data={trendingList}
-                variant="ranking"
-                category={category}
-                navigation={navigation}
-            />
+          <MovieSection
+            title=""
+            hideHeader={true}
+            data={trendingList}
+            variant="ranking"
+            category={category}
+            navigation={navigation}
+          />
         )}
 
         {/* 4. Genre Specific Sections */}
         {loadingSections ? (
-             <View style={styles.sectionsContainer}>
-                {[1, 2, 3].map(i => (
-                    <View key={i} style={styles.subSectionLoader}>
-                         <ActivityIndicator size="small" color={COLORS.Orange} />
-                    </View>
-                ))}
-             </View>
+          <View style={styles.sectionsContainer}>
+            {[1, 2, 3].map(i => (
+              <View key={i} style={styles.subSectionLoader}>
+                <ActivityIndicator size="small" color={COLORS.Orange} />
+              </View>
+            ))}
+          </View>
         ) : (
-            <>
-                <MovieSection
-                    title={category === 'movie' ? 'Popular' : 'Popular Series'}
-                    data={popularList}
-                    variant="wide"
-                    category={category}
-                    navigation={navigation}
-                />
-                
-                <MovieSection
-                    title={category === 'movie' ? 'Action Packed' : 'Action & Adventure'}
-                    data={actionList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
-                <MovieSection
-                    title="Animated World"
-                    data={animationList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
+          <>
+            <MovieSection
+              title={
+                category === 'movie' ? 'Cinema Originals' : 'Exclusive Series'
+              }
+              data={trendingList.slice().reverse()}
+              variant="banner"
+              category={category}
+              navigation={navigation}
+            />
 
-                <MovieSection
-                    title="Top Rated"
-                    data={topRatedList}
-                    variant="wide"
-                    category={category}
-                    navigation={navigation}
-                />
+            <MovieSection
+              title={category === 'movie' ? 'Popular' : 'Popular Series'}
+              data={popularList}
+              variant="banner"
+              category={category}
+              navigation={navigation}
+            />
 
-                <MovieSection
-                    title="Laugh Out Loud"
-                    data={comedyList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
-                
-                <MovieSection
-                    title="Emotional Dramas"
-                    data={dramaList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
-                <MovieSection
-                    title={category === 'movie' ? 'Horror Movies' : 'Suspense & Crime'}
-                    data={horrorList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
-                <MovieSection
-                    title="Other Worlds"
-                    data={sciFiList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
-                <MovieSection
-                    title="Real Stories"
-                    data={docList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
-                <MovieSection
-                    title="Hidden Mysteries"
-                    data={mysteryList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
-                
-                <MovieSection
-                    title={category === 'movie' ? 'Upcoming' : 'On The Air'}
-                    data={upcomingList}
-                    variant="poster"
-                    category={category}
-                    navigation={navigation}
-                />
-            </>
+            <MovieSection
+              title={
+                category === 'movie' ? 'Action Packed' : 'Action & Adventure'
+              }
+              data={actionList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+
+            <AdBanner
+              title="Cinema Premium"
+              subtitle="Watch in 4K with no ads and unlimited downloads."
+              image="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+              ctaText="Upgrade Now"
+              onPress={() => navigation.navigate('UserAccount')}
+            />
+
+            <MovieSection
+              title="Animated World"
+              data={animationList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+
+            <MovieSection
+              title="Top Rated"
+              data={topRatedList}
+              variant="wide"
+              category={category}
+              navigation={navigation}
+            />
+
+            <NewsletterSection />
+
+            <MovieSection
+              title="Laugh Out Loud"
+              data={comedyList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+
+            <AdBanner
+              title="Weekend Special"
+              subtitle="Get 50% off on your first seat booking this weekend!"
+              image="https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+              ctaText="Claim Deal"
+              onPress={() => {}}
+            />
+
+            <MovieSection
+              title="Emotional Dramas"
+              data={dramaList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+            <MovieSection
+              title={
+                category === 'movie' ? 'Horror Movies' : 'Suspense & Crime'
+              }
+              data={horrorList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+            <MovieSection
+              title="Other Worlds"
+              data={sciFiList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+            <MovieSection
+              title="Real Stories"
+              data={docList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+            <MovieSection
+              title="Hidden Mysteries"
+              data={mysteryList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+
+            <SpotlightSection />
+
+            <MovieSection
+              title={category === 'movie' ? 'Upcoming' : 'On The Air'}
+              data={upcomingList}
+              variant="poster"
+              category={category}
+              navigation={navigation}
+            />
+
+            <NewsSection />
+
+            <TrailerSection />
+          </>
         )}
       </ScrollView>
     </View>
@@ -438,7 +503,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionsContainer: {
-      gap: SPACING.space_24,
+    gap: SPACING.space_24,
   },
   contentGap: {
     height: SPACING.space_24,

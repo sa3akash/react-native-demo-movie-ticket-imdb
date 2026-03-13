@@ -114,10 +114,11 @@ const SeatBookingScreen = ({navigation, route}: any) => {
       selectedDateIndex !== undefined &&
       selectedTimeIndex !== undefined
     ) {
-      navigation.navigate('Ticket', {
+      navigation.navigate('SnackSelection', {
         seatArray: selectedSeatArray,
         date: dateArray[selectedDateIndex],
         time: timeArray[selectedTimeIndex],
+        price: price,
         ticketData: {
             title: route.params.movieTitle || 'Avatar: The Way of Water',
             poster: route.params.posterImage || 'https://image.tmdb.org/t/p/w780/t692Zqy9p9vJ7pS4C5Bv24dbS9z.jpg',
@@ -127,8 +128,6 @@ const SeatBookingScreen = ({navigation, route}: any) => {
             row: 'G', 
             seats: selectedSeatArray.join(', '),
             cinema: 'Grand Cinema IMAX',
-            orderId: '#ORD-' + Math.floor(Math.random() * 1000000),
-            price: `$${price.toFixed(2)}`,
         }
       });
     } else {

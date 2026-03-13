@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  StatusBar,
   ImageBackground,
   Image,
   FlatList,
@@ -104,7 +103,6 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
   ) {
     return (
       <View style={styles.container}>
-        <StatusBar hidden />
         <View style={styles.appHeaderContainer}>
           <AppHeader
             name="close"
@@ -125,7 +123,6 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
       bounces={false}
       showsVerticalScrollIndicator={false}
     >
-      <StatusBar hidden />
 
       <MediaModal
         isOpen={modalVisible}

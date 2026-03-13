@@ -3,7 +3,6 @@ import {
   Text,
   View,
   StyleSheet,
-  StatusBar,
   Image,
   ScrollView,
   TouchableOpacity,
@@ -44,7 +43,6 @@ const UserAccountScreen = ({navigation}: any) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar hidden />
       <View style={styles.appHeaderContainer}>
         <AppHeader
           name="close"

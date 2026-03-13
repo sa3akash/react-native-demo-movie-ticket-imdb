@@ -1,9 +1,8 @@
-import { StatusBar, useColorScheme } from 'react-native';
+import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import RootNavigator from './navigations/RootNavigator';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
 
   // return (
   //   <SafeAreaProvider>
@@ -11,7 +10,12 @@ function App() {
   //     <RootNavigator />
   //   </SafeAreaProvider>
   // );
-  return <RootNavigator />;
+  return (
+    <SafeAreaProvider>
+      <StatusBar hidden />
+      <RootNavigator />
+    </SafeAreaProvider>
+  );
 }
 
 export default App;
