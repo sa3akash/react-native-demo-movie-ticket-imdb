@@ -131,18 +131,14 @@ const ActorDetailsScreen = ({ navigation, route }: any) => {
             keyExtractor={(item: any) => item?.id}
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.creditsContainer}
+            contentContainerStyle={styles.listContentContainer}
             renderItem={({item, index}) => (
               <TouchableOpacity
                 onPress={() => {
                   setInitialImageIndex(index);
                   setModalVisible(true);
                 }}
-                style={[
-                  styles.galleryImageContainer,
-                  index === 0 ? {marginLeft: SPACING.space_36} : {},
-                  index === actorImages.length - 1 ? {marginRight: SPACING.space_36} : {},
-                ]}>
+                style={styles.galleryImageContainer}>
                 <Image
                   source={{uri: baseImagePath('w342', item.file_path)}}
                   style={styles.galleryImage}
@@ -161,15 +157,12 @@ const ActorDetailsScreen = ({ navigation, route }: any) => {
             keyExtractor={(item: any) => item.id.toString() + '-movie'}
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.creditsContainer}
-            renderItem={({ item, index }) => (
+            contentContainerStyle={styles.listContentContainer}
+            renderItem={({ item }) => (
               <SubMovieCard
                 title={item.title}
                 imageUrl={baseImagePath('w342', item.poster_path)}
-                shouldMarginatedEnd={true}
                 cardWidth={width / 3}
-                isFirstCard={index === 0}
-                isLastCard={index === movieCredits?.length - 1}
                 handlePress={() => {
                   navigation.push('MovieDetails', {
                     movieId: item.id,
@@ -190,15 +183,12 @@ const ActorDetailsScreen = ({ navigation, route }: any) => {
             keyExtractor={(item: any) => item.id.toString() + '-tv'}
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.creditsContainer}
-            renderItem={({ item, index }) => (
+            contentContainerStyle={styles.listContentContainer}
+            renderItem={({ item }) => (
               <SubMovieCard
                 title={item.name}
                 imageUrl={baseImagePath('w342', item.poster_path)}
-                shouldMarginatedEnd={true}
                 cardWidth={width / 3}
-                isFirstCard={index === 0}
-                isLastCard={index === tvCredits?.length - 1}
                 handlePress={() => {
                   navigation.push('TVDetails', {
                     tvId: item.id,
@@ -228,7 +218,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.Black,
   },
   appHeaderContainer: {
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     marginTop: SPACING.space_20 * 2,
   },
   loadingContainer: {
@@ -239,7 +229,8 @@ const styles = StyleSheet.create({
   profileContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: SPACING.space_24,
+    paddingHorizontal: SPACING.space_24,
+    paddingVertical: SPACING.space_20,
     gap: SPACING.space_20,
   },
   profileImage: {
@@ -268,8 +259,8 @@ const styles = StyleSheet.create({
     marginTop: SPACING.space_2,
   },
   bioContainer: {
-    paddingHorizontal: SPACING.space_36,
-    marginBottom: SPACING.space_20,
+    paddingHorizontal: SPACING.space_24,
+    marginBottom: SPACING.space_24,
   },
   bioText: {
     fontFamily: FONTFAMILY.poppins_regular,
@@ -277,8 +268,10 @@ const styles = StyleSheet.create({
     color: COLORS.WhiteRGBA75,
     lineHeight: 20,
   },
-  creditsContainer: {
-    gap: SPACING.space_36,
+  listContentContainer: {
+    paddingHorizontal: SPACING.space_24,
+    paddingBottom: SPACING.space_24,
+    gap: 20,
   },
   galleryImageContainer: {
     width: width * 0.4,

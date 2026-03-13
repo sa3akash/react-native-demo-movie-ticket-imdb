@@ -12,7 +12,7 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
-import { COLORS, FONTFAMILY, FONTSIZE, SPACING } from '../themes/theme';
+import { BORDERRADIUS, COLORS, FONTFAMILY, FONTSIZE, SPACING } from '../themes/theme';
 import {
   getMovieCastDetailsList,
   getMovieDetailsList,
@@ -258,14 +258,11 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
           data={movieCastData}
           keyExtractor={(item: any) => item.id}
           horizontal
-          contentContainerStyle={styles.castContainer}
+          contentContainerStyle={styles.listContentContainer}
           showsHorizontalScrollIndicator={false}
-          renderItem={({ item, index }) => (
+          renderItem={({ item }) => (
             <CastCard
-              shouldMarginatedAround={true}
               cardWidth={80}
-              isFirstCard={index === 0}
-              isLastCard={index === movieCastData?.length - 1}
               imagePath={baseImagePath('w185', item.profile_path)}
               title={item.original_name}
               subtitle={item.character}
@@ -287,19 +284,15 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
               keyExtractor={(item: any) => item.id}
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.castContainer}
-              renderItem={({ item, index }) => (
-                <View
-                  style={index === 0 ? { marginLeft: SPACING.space_24 } : {}}
-                >
-                  <ReviewCard
-                    author={item.author}
-                    avatarPath={item.author_details?.avatar_path}
-                    rating={item.author_details?.rating}
-                    content={item.content}
-                    createdAt={item.created_at}
-                  />
-                </View>
+              contentContainerStyle={styles.listContentContainer}
+              renderItem={({ item }) => (
+                <ReviewCard
+                  author={item.author}
+                  avatarPath={item.author_details?.avatar_path}
+                  rating={item.author_details?.rating}
+                  content={item.content}
+                  createdAt={item.created_at}
+                />
               )}
             />
           </View>
@@ -312,7 +305,7 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
               data={movieImagesData}
               keyExtractor={(item: any, index: number) => index.toString()}
               horizontal
-              contentContainerStyle={styles.containerGap36}
+              contentContainerStyle={styles.listContentContainer}
               showsHorizontalScrollIndicator={false}
               renderItem={({ item, index }) => (
                 <TouchableOpacity
@@ -321,6 +314,7 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
                     setInitialImageIndex(index);
                     setModalVisible(true);
                   }}
+                  style={styles.galleryImageContainer}
                 >
                   <Image
                     source={{ uri: baseImagePath('w342', item.file_path) }}
@@ -339,7 +333,7 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
               data={movieVideosData}
               keyExtractor={(item: any) => item.id}
               horizontal
-              contentContainerStyle={styles.containerGap36}
+              contentContainerStyle={styles.listContentContainer}
               showsHorizontalScrollIndicator={false}
               renderItem={({ item }) => (
                 <TouchableOpacity
@@ -371,15 +365,12 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
               data={similarMoviesList}
               keyExtractor={(item: any) => item.id}
               horizontal
-              contentContainerStyle={styles.castContainer}
-              renderItem={({ item, index }) => (
+              contentContainerStyle={styles.listContentContainer}
+              renderItem={({ item }) => (
                 <SubMovieCard
                   title={item.original_title}
                   imageUrl={baseImagePath('w342', item.poster_path)}
-                  shouldMarginatedEnd={true}
                   cardWidth={width / 3}
-                  isFirstCard={index === 0}
-                  isLastCard={index === similarMoviesList?.length - 1}
                   handlePress={() => {
                     navigation.push('MovieDetails', {
                       movieId: item.id,
@@ -399,15 +390,12 @@ const MovieDetailsScreen = ({ navigation, route }: any) => {
               data={recommendationsList}
               keyExtractor={(item: any) => item.id}
               horizontal
-              contentContainerStyle={styles.castContainer}
-              renderItem={({ item, index }) => (
+              contentContainerStyle={styles.listContentContainer}
+              renderItem={({ item }) => (
                 <SubMovieCard
                   title={item.original_title}
                   imageUrl={baseImagePath('w342', item.poster_path)}
-                  shouldMarginatedEnd={true}
                   cardWidth={width / 3}
-                  isFirstCard={index === 0}
-                  isLastCard={index === recommendationsList?.length - 1}
                   handlePress={() => {
                     navigation.push('MovieDetails', {
                       movieId: item.id,
@@ -453,7 +441,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   appHeaderContainer: {
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     marginTop: SPACING.space_20 * 2,
   },
   imageBG: {
@@ -473,13 +461,12 @@ const styles = StyleSheet.create({
   },
   imageHeaderBar: {
     flexDirection: 'row',
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     marginTop: SPACING.space_20 * 2,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   timeContainer: {
-    display: 'flex',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -499,14 +486,14 @@ const styles = StyleSheet.create({
     fontFamily: FONTFAMILY.poppins_regular,
     fontSize: FONTSIZE.size_24,
     color: COLORS.White,
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     marginVertical: SPACING.space_15,
     textAlign: 'center',
   },
   genreContainer: {
-    flex: 1,
     flexDirection: 'row',
-    gap: SPACING.space_20,
+    paddingHorizontal: SPACING.space_24,
+    gap: SPACING.space_10,
     flexWrap: 'wrap',
     justifyContent: 'center',
   },
@@ -516,7 +503,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.WhiteRGBA15,
     borderRadius: SPACING.space_20,
-    margin: SPACING.space_4,
     backgroundColor: COLORS.WhiteRGBA15,
   },
   genreText: {
@@ -529,17 +515,18 @@ const styles = StyleSheet.create({
     fontSize: FONTSIZE.size_14,
     fontStyle: 'italic',
     color: COLORS.White,
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     marginVertical: SPACING.space_15,
     textAlign: 'center',
   },
   infoContainer: {
-    marginHorizontal: SPACING.space_36,
+    paddingHorizontal: SPACING.space_24,
   },
   rateContainer: {
     flexDirection: 'row',
     gap: SPACING.space_10,
     alignItems: 'center',
+    marginBottom: SPACING.space_10,
   },
   starIcon: {
     fontSize: FONTSIZE.size_20,
@@ -549,17 +536,19 @@ const styles = StyleSheet.create({
     fontFamily: FONTFAMILY.poppins_light,
     fontSize: FONTSIZE.size_14,
     color: COLORS.White,
+    lineHeight: 22,
   },
-  castContainer: {
-    gap: SPACING.space_24,
+  listContentContainer: {
+    paddingHorizontal: SPACING.space_24,
     paddingBottom: SPACING.space_24,
+    gap: 20,
   },
   buttonBG: {
     alignItems: 'center',
     marginVertical: SPACING.space_36,
   },
   buttonText: {
-    borderRadius: SPACING.space_24,
+    borderRadius: BORDERRADIUS.radius_25,
     paddingHorizontal: SPACING.space_24,
     paddingVertical: SPACING.space_15,
     backgroundColor: COLORS.Orange,
@@ -568,7 +557,7 @@ const styles = StyleSheet.create({
     color: COLORS.White,
   },
   extraContainer: {
-    marginHorizontal: SPACING.space_36,
+    paddingHorizontal: SPACING.space_24,
     marginVertical: SPACING.space_20,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -588,25 +577,26 @@ const styles = StyleSheet.create({
     fontSize: FONTSIZE.size_12,
     color: COLORS.White,
   },
+  galleryImageContainer: {
+    borderRadius: BORDERRADIUS.radius_15,
+    overflow: 'hidden',
+    backgroundColor: COLORS.Grey,
+  },
   galleryImage: {
     width: 150,
     aspectRatio: 16 / 9,
-    borderRadius: SPACING.space_10,
   },
   videoCard: {
     width: 180,
     aspectRatio: 16 / 9,
-    borderRadius: SPACING.space_10,
+    borderRadius: BORDERRADIUS.radius_15,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: COLORS.Grey,
   },
   videoThumbnail: { width: '100%', height: '100%', position: 'absolute' },
   playIcon: { fontSize: FONTSIZE.size_30, color: COLORS.White },
-  containerGap36: {
-    gap: SPACING.space_36,
-    paddingHorizontal: SPACING.space_36,
-  },
 });
 
 export default MovieDetailsScreen;

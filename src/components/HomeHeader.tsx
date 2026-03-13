@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
   Animated,
-  Platform,
+  TextInput,
 } from 'react-native';
 import CustomIcon from './CustomIcon';
 import { COLORS, FONTFAMILY, FONTSIZE, SPACING } from '../themes/theme';
@@ -13,13 +13,16 @@ import { COLORS, FONTFAMILY, FONTSIZE, SPACING } from '../themes/theme';
 interface HomeHeaderProps {
   selectedCategory: string;
   onSelectCategory: (category: 'movie' | 'tv') => void;
+  searchHandler: (query: string) => void;
 }
 
 const HomeHeader = ({
   selectedCategory,
   onSelectCategory,
+  searchHandler,
 }: HomeHeaderProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const dropdownHeight = useState(new Animated.Value(0))[0];
 
   const toggleDropdown = () => {
@@ -47,18 +50,31 @@ const HomeHeader = ({
           style={styles.trigger}
         >
           <Text style={styles.headerText}>
-            {selectedCategory === 'movie' ? 'Movies' : 'TV Shows'}
+            {selectedCategory === 'movie' ? 'Movies' : 'TV'}
           </Text>
           <CustomIcon
             name={isOpen ? 'chevron-up' : 'chevron-down'}
             style={styles.arrowIcon}
           />
         </TouchableOpacity>
-        <View style={styles.profileContainer}>
-          <View style={styles.profilePlaceholder}>
-            <CustomIcon name="user" style={styles.userIcon} />
-          </View>
+
+        <View style={styles.searchBarContainer}>
+          <TextInput
+            placeholder="Search..."
+            placeholderTextColor={COLORS.WhiteRGBA32}
+            style={styles.searchInput}
+            value={search}
+            onChangeText={setSearch}
+            onSubmitEditing={() => searchHandler(search)}
+          />
+          <TouchableOpacity onPress={() => searchHandler(search)}>
+            <CustomIcon name="search" style={styles.searchIcon} />
+          </TouchableOpacity>
         </View>
+
+        <TouchableOpacity style={styles.profileContainer}>
+          <CustomIcon name="user" style={styles.userIcon} />
+        </TouchableOpacity>
       </View>
 
       <Animated.View
@@ -111,93 +127,110 @@ const styles = StyleSheet.create({
   container: {
     zIndex: 10,
     backgroundColor: COLORS.Black,
+    paddingTop: SPACING.space_10,
   },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: SPACING.space_36,
+    paddingHorizontal: SPACING.space_24,
     paddingVertical: SPACING.space_10,
+    gap: SPACING.space_12,
   },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: COLORS.Grey,
+    paddingHorizontal: SPACING.space_12,
+    paddingVertical: SPACING.space_8,
+    borderRadius: SPACING.space_20,
+    borderWidth: 1,
+    borderColor: COLORS.WhiteRGBA15,
   },
   headerText: {
     fontFamily: FONTFAMILY.poppins_semibold,
-    fontSize: FONTSIZE.size_20,
+    fontSize: FONTSIZE.size_14,
     color: COLORS.White,
   },
   arrowIcon: {
     color: COLORS.Orange,
+    fontSize: FONTSIZE.size_12,
+    marginLeft: SPACING.space_8,
+  },
+  searchBarContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.Grey,
+    borderRadius: SPACING.space_20,
+    paddingHorizontal: SPACING.space_15,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: COLORS.WhiteRGBA15,
+  },
+  searchInput: {
+    flex: 1,
+    color: COLORS.White,
+    fontFamily: FONTFAMILY.poppins_regular,
+    fontSize: FONTSIZE.size_14,
+    padding: 0,
+    height: 36,
+  },
+  searchIcon: {
+    color: COLORS.WhiteRGBA32,
     fontSize: FONTSIZE.size_16,
     marginLeft: SPACING.space_8,
-    marginTop: 4,
   },
   profileContainer: {
-    height: 40,
-    width: 40,
-    borderRadius: 20,
+    height: 36,
+    width: 36,
+    borderRadius: 18,
     backgroundColor: COLORS.Orange,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Platform.select({
-      ios: {
-        shadowColor: COLORS.Orange,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
-  },
-  profilePlaceholder: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   userIcon: {
     color: COLORS.White,
-    fontSize: FONTSIZE.size_20,
+    fontSize: FONTSIZE.size_18,
   },
   dropdown: {
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     backgroundColor: COLORS.Grey,
     borderRadius: SPACING.space_15,
     overflow: 'hidden',
     position: 'absolute',
-    top: 55,
+    top: 65,
     left: 0,
-    right: 0,
+    width: 150,
     elevation: 10,
     zIndex: 100,
+    borderWidth: 1,
+    borderColor: COLORS.WhiteRGBA15,
   },
   dropdownItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SPACING.space_20,
-    paddingVertical: SPACING.space_12,
+    paddingHorizontal: SPACING.space_15,
+    paddingVertical: SPACING.space_10,
   },
   dropdownText: {
     fontFamily: FONTFAMILY.poppins_medium,
-    fontSize: FONTSIZE.size_16,
+    fontSize: FONTSIZE.size_14,
     color: COLORS.WhiteRGBA32,
   },
   selectedText: {
     color: COLORS.White,
   },
   dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
     backgroundColor: COLORS.Orange,
   },
   separator: {
     height: 1,
     backgroundColor: COLORS.WhiteRGBA15,
-    marginHorizontal: SPACING.space_20,
+    marginHorizontal: SPACING.space_15,
   },
 });
 

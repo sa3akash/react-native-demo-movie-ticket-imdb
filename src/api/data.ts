@@ -103,7 +103,6 @@ export const getPersonLatest = () => fetchData(API.personLatest);
 export const getPersonMovieCredits = (id: number) => fetchData(API.personMovieCredits(id));
 export const getPersonTVCredits = (id: number) => fetchData(API.personTVCredits(id));
 export const getPersonTaggedImages = (id: number) => fetchData(API.personTaggedImages(id));
-export const getPersonTranslations = (id: number) => fetchData(API.personTranslations(id));
 export const getPopularPeopleList = () => fetchData(API.popularPeople);
 
 // Search

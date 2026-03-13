@@ -36,6 +36,7 @@ export const searchCompanies = (q: string) => `https://api.themoviedb.org/3/sear
 export const searchKeywords = (q: string) => `https://api.themoviedb.org/3/search/keyword?api_key=${apikey}&query=${q}`;
 export const searchMulti = (q: string) => `https://api.themoviedb.org/3/search/multi?api_key=${apikey}&query=${q}`;
 export const searchPeople = (q: string) => `https://api.themoviedb.org/3/search/person?api_key=${apikey}&query=${q}`;
+export const popularPeople = `https://api.themoviedb.org/3/person/popular?api_key=${apikey}`;
 export const searchTV = (q: string) => `https://api.themoviedb.org/3/search/tv?api_key=${apikey}&query=${q}`;
 
 // Find

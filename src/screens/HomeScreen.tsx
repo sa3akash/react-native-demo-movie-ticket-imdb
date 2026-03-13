@@ -7,6 +7,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Dimensions,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
@@ -26,28 +27,36 @@ import {
   discoverTVList,
 } from '../api/data';
 import { COLORS, SPACING, FONTFAMILY, FONTSIZE } from '../themes/theme';
-import InputHeader from '../components/InputHeader';
 import { useNavigation } from '@react-navigation/native';
 import HomeHeader from '../components/HomeHeader';
 import MovieSection from '../components/MovieSection';
 import GenreFilter from '../components/GenreFilter';
 import HomeSkeleton from '../components/HomeSkeleton';
 import CategoryHeader from '../components/CategoryHeader';
+import FeaturedHero from '../components/FeaturedHero';
+
+const { width } = Dimensions.get('window');
 
 const HomeScreen = () => {
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [category, setCategory] = useState<'movie' | 'tv'>('movie');
   const [trendingTime, setTrendingTime] = useState<'day' | 'week'>('day');
 
-  // Core Lists
+  // Loading States (Granular)
+  const [loadingHero, setLoadingHero] = useState(true);
+  const [loadingGenres, setLoadingGenres] = useState(true);
+  const [loadingTrending, setLoadingTrending] = useState(true);
+  const [loadingSections, setLoadingSections] = useState(true);
+  const [loadingDiscover, setLoadingDiscover] = useState(false);
+
+  // Data Lists
   const [heroList, setHeroList] = useState<any>([]);
-  const [popularList, setPopularList] = useState<any>([]);
+  const [genres, setGenres] = useState<any>([]);
   const [trendingList, setTrendingList] = useState<any>([]);
+  const [popularList, setPopularList] = useState<any>([]);
   const [topRatedList, setTopRatedList] = useState<any>([]);
   const [upcomingList, setUpcomingList] = useState<any>([]);
 
-  // Genre Lists (Expansion)
   const [actionList, setActionList] = useState<any>([]);
   const [animationList, setAnimationList] = useState<any>([]);
   const [comedyList, setComedyList] = useState<any>([]);
@@ -57,83 +66,104 @@ const HomeScreen = () => {
   const [docList, setDocList] = useState<any>([]);
   const [mysteryList, setMysteryList] = useState<any>([]);
 
-  // Discovery / Genre Filter
-  const [genres, setGenres] = useState<any>([]);
   const [selectedGenre, setSelectedGenre] = useState<number>(0);
   const [discoverList, setDiscoverList] = useState<any>([]);
-  const [loadingDiscover, setLoadingDiscover] = useState(false);
 
   const navigation: any = useNavigation();
 
-  const fetchDataBatch1 = useCallback(async (type: 'movie' | 'tv') => {
-    try {
-      const isMovie = type === 'movie';
-      const [hero, genreData] = await Promise.all([
-        isMovie ? getNowPlayingMoviesList() : getAiringTodayTVList(),
-        isMovie ? getMovieGenresList() : getTVGenresList(),
-      ]);
-      setHeroList(hero.results);
-      setGenres([{ id: 0, name: 'All' }, ...genreData.genres]);
-      return true;
-    } catch (error) {
-      console.error('Error in fetchDataBatch1', error);
-      return false;
-    }
-  }, []);
+  // 1. Fetch Hero & Genres
+  useEffect(() => {
+    const fetchBase = async () => {
+      setLoadingHero(true);
+      setLoadingGenres(true);
+      try {
+        const isMovie = category === 'movie';
+        const [hero, genreData] = await Promise.all([
+          isMovie ? getNowPlayingMoviesList() : getAiringTodayTVList(),
+          isMovie ? getMovieGenresList() : getTVGenresList(),
+        ]);
+        setHeroList(hero.results);
+        setGenres([{ id: 0, name: 'All' }, ...genreData.genres]);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoadingHero(false);
+        setLoadingGenres(false);
+      }
+    };
+    fetchBase();
+  }, [category]);
 
-  const fetchDataBatch2 = useCallback(async (type: 'movie' | 'tv', timeWindow: 'day' | 'week') => {
-    try {
-      const isMovie = type === 'movie';
-      
-      // Batch execute all core and genre-specific requests
-      const [
-        popular, trending, topRated, upcoming,
-        action, animation, comedy, drama, horror, scifi, doc, mystery
-      ] = await Promise.all([
-        isMovie ? getPopularMoviesList() : getPopularTVList(),
-        isMovie ? getTrendingMoviesList(timeWindow) : getTrendingTVList(timeWindow),
-        isMovie ? getTopRatedMoviesList() : getTopRatedTVList(),
-        isMovie ? getUpcomingMoviesList() : getOnTheAirTVList(),
-        // Genre Discovery
-        isMovie ? discoverMoviesList(28) : discoverTVList(10759),
-        isMovie ? discoverMoviesList(16) : discoverTVList(16),
-        isMovie ? discoverMoviesList(35) : discoverTVList(35),
-        isMovie ? discoverMoviesList(18) : discoverTVList(18),
-        isMovie ? discoverMoviesList(27) : discoverTVList(80), // Thriller/Crime for TV
-        isMovie ? discoverMoviesList(878) : discoverTVList(10765),
-        isMovie ? discoverMoviesList(99) : discoverTVList(99),
-        isMovie ? discoverMoviesList(9648) : discoverTVList(9648),
-      ]);
+  // 2. Fetch Trending
+  useEffect(() => {
+    const fetchTrending = async () => {
+      setLoadingTrending(true);
+      try {
+        const data = category === 'movie' 
+          ? await getTrendingMoviesList(trendingTime) 
+          : await getTrendingTVList(trendingTime);
+        setTrendingList(data.results);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoadingTrending(false);
+      }
+    };
+    fetchTrending();
+  }, [category, trendingTime]);
 
-      setPopularList(popular.results);
-      setTrendingList(trending.results);
-      setTopRatedList(topRated.results);
-      setUpcomingList(upcoming.results);
-      
-      setActionList(action.results);
-      setAnimationList(animation.results);
-      setComedyList(comedy.results);
-      setDramaList(drama.results);
-      setHorrorList(horror.results);
-      setSciFiList(scifi.results);
-      setDocList(doc.results);
-      setMysteryList(mystery.results);
-      
-      return true;
-    } catch (error) {
-      console.error('Error in fetchDataBatch2', error);
-      return false;
-    }
-  }, []);
+  // 3. Fetch Genre Sections
+  useEffect(() => {
+    const fetchSections = async () => {
+      setLoadingSections(true);
+      try {
+        const isMovie = category === 'movie';
+        const [
+          popular, topRated, upcoming,
+          action, animation, comedy, drama, horror, scifi, doc, mystery
+        ] = await Promise.all([
+          isMovie ? getPopularMoviesList() : getPopularTVList(),
+          isMovie ? getTopRatedMoviesList() : getTopRatedTVList(),
+          isMovie ? getUpcomingMoviesList() : getOnTheAirTVList(),
+          isMovie ? discoverMoviesList(28) : discoverTVList(10759),
+          isMovie ? discoverMoviesList(16) : discoverTVList(16),
+          isMovie ? discoverMoviesList(35) : discoverTVList(35),
+          isMovie ? discoverMoviesList(18) : discoverTVList(18),
+          isMovie ? discoverMoviesList(27) : discoverTVList(80),
+          isMovie ? discoverMoviesList(878) : discoverTVList(10765),
+          isMovie ? discoverMoviesList(99) : discoverTVList(99),
+          isMovie ? discoverMoviesList(9648) : discoverTVList(9648),
+        ]);
+
+        setPopularList(popular.results);
+        setTopRatedList(topRated.results);
+        setUpcomingList(upcoming.results);
+        setActionList(action.results);
+        setAnimationList(animation.results);
+        setComedyList(comedy.results);
+        setDramaList(drama.results);
+        setHorrorList(horror.results);
+        setSciFiList(scifi.results);
+        setDocList(doc.results);
+        setMysteryList(mystery.results);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoadingSections(false);
+      }
+    };
+    fetchSections();
+  }, [category]);
 
   const fetchDiscovery = useCallback(
     async (genreId: number, type: 'movie' | 'tv') => {
+      if (genreId === 0) return;
       setLoadingDiscover(true);
       try {
         const isMovie = type === 'movie';
         const data = isMovie
-          ? await discoverMoviesList(genreId === 0 ? undefined : genreId)
-          : await discoverTVList(genreId === 0 ? undefined : genreId);
+          ? await discoverMoviesList(genreId)
+          : await discoverTVList(genreId);
         setDiscoverList(data.results);
       } catch (error) {
         console.error('Error in fetchDiscovery', error);
@@ -144,46 +174,22 @@ const HomeScreen = () => {
     [],
   );
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await fetchDataBatch1(category);
-    await fetchDataBatch2(category, trendingTime);
-    await fetchDiscovery(selectedGenre, category);
-    setRefreshing(false);
-  };
-
-  useEffect(() => {
-    (async () => {
-      if (heroList.length === 0) {
-        setLoading(true);
-      } else {
-        setLoadingDiscover(true);
-      }
-
-      // 1. Prioritize Hero set (Fast feedback)
-      await fetchDataBatch1(category);
-      setLoading(false);
-
-      // 2. Load the rest in background (The "Big App" experience)
-      await Promise.all([
-        fetchDataBatch2(category, trendingTime),
-        fetchDiscovery(selectedGenre, category),
-      ]);
-      
-      setLoadingDiscover(false);
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, trendingTime, fetchDataBatch1, fetchDataBatch2]);
-
   useEffect(() => {
     fetchDiscovery(selectedGenre, category);
   }, [selectedGenre, category, fetchDiscovery]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    // Logic to reset all states if needed or just re-trigger effects
+    setRefreshing(false);
+  };
 
   const searchMovies = (search: string) => {
     navigation.navigate('Search', { search });
   };
 
-  if (loading) {
+  // Base loading skeleton only for first load of hero/genres
+  if (loadingHero && loadingGenres && heroList.length === 0) {
     return <HomeSkeleton />;
   }
 
@@ -197,6 +203,7 @@ const HomeScreen = () => {
           setHeroList([]); 
           setSelectedGenre(0);
         }}
+        searchHandler={searchMovies}
       />
 
       <ScrollView
@@ -211,30 +218,27 @@ const HomeScreen = () => {
           />
         }
       >
-        <View style={styles.inputHeaderContainer}>
-          <InputHeader searchHandler={searchMovies} />
-        </View>
+        {/* 1. Cinematic Featured Hero */}
+        {loadingHero ? (
+          <View style={styles.sectionLoader}>
+            <ActivityIndicator size="small" color={COLORS.Orange} />
+          </View>
+        ) : (
+          <FeaturedHero
+            data={heroList}
+            navigation={navigation}
+            category={category}
+            genres={genres}
+          />
+        )}
+
+        <View style={styles.contentGap} />
 
         <GenreFilter
           genres={genres}
           selectedGenre={selectedGenre}
           onSelectGenre={setSelectedGenre}
         />
-
-        {/* 1. Hero Section */}
-        {heroList.length === 0 ? (
-          <View style={styles.sectionLoader}>
-            <ActivityIndicator size="small" color={COLORS.Orange} />
-          </View>
-        ) : (
-          <MovieSection
-            title={category === 'movie' ? 'Now Playing' : 'Airing Today'}
-            data={heroList}
-            type="hero"
-            category={category}
-            navigation={navigation}
-          />
-        )}
 
         {/* 2. Dynamic Discovery */}
         {selectedGenre !== 0 &&
@@ -248,7 +252,7 @@ const HomeScreen = () => {
                 genres.find((g: any) => g.id === selectedGenre)?.name
               }`}
               data={discoverList}
-              type="sub"
+              variant="poster"
               category={category}
               navigation={navigation}
             />
@@ -292,113 +296,117 @@ const HomeScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
-        <MovieSection
-            title=""
-            hideHeader={true}
-            data={trendingList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
+        
+        {loadingTrending ? (
+             <View style={styles.subSectionLoader}>
+                <ActivityIndicator size="small" color={COLORS.Orange} />
+             </View>
+        ) : (
+            <MovieSection
+                title=""
+                hideHeader={true}
+                data={trendingList}
+                variant="ranking"
+                category={category}
+                navigation={navigation}
+            />
+        )}
 
-        {/* 4. Action */}
-        <MovieSection
-            title={category === 'movie' ? 'Action Packed' : 'Action & Adventure'}
-            data={actionList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
+        {/* 4. Genre Specific Sections */}
+        {loadingSections ? (
+             <View style={styles.sectionsContainer}>
+                {[1, 2, 3].map(i => (
+                    <View key={i} style={styles.subSectionLoader}>
+                         <ActivityIndicator size="small" color={COLORS.Orange} />
+                    </View>
+                ))}
+             </View>
+        ) : (
+            <>
+                <MovieSection
+                    title={category === 'movie' ? 'Popular' : 'Popular Series'}
+                    data={popularList}
+                    variant="wide"
+                    category={category}
+                    navigation={navigation}
+                />
+                
+                <MovieSection
+                    title={category === 'movie' ? 'Action Packed' : 'Action & Adventure'}
+                    data={actionList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
+                <MovieSection
+                    title="Animated World"
+                    data={animationList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
 
-        {/* 5. Animation */}
-        <MovieSection
-            title="Animated World"
-            data={animationList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
+                <MovieSection
+                    title="Top Rated"
+                    data={topRatedList}
+                    variant="wide"
+                    category={category}
+                    navigation={navigation}
+                />
 
-        {/* 6. Comedy */}
-        <MovieSection
-            title="Laugh Out Loud"
-            data={comedyList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
-
-        {/* 7. Top Rated */}
-        <MovieSection
-          title="Top Rated"
-          data={topRatedList}
-          type="sub"
-          category={category}
-          navigation={navigation}
-        />
-
-        {/* 8. Drama */}
-        <MovieSection
-            title="Emotional Dramas"
-            data={dramaList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
-
-        {/* 9. Horror / Suspense */}
-        <MovieSection
-            title={category === 'movie' ? 'Horror Movies' : 'Suspense & Crime'}
-            data={horrorList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
-
-        {/* 10. Sci-Fi & Fantasy */}
-        <MovieSection
-            title="Other Worlds"
-            data={sciFiList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
-
-        {/* 11. Documentary */}
-        <MovieSection
-            title="Real Stories"
-            data={docList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
-
-        {/* 12. Mystery */}
-        <MovieSection
-            title="Hidden Mysteries"
-            data={mysteryList}
-            type="sub"
-            category={category}
-            navigation={navigation}
-        />
-
-        {/* 13. Popular */}
-        <MovieSection
-          title={category === 'movie' ? 'Popular' : 'Popular Series'}
-          data={popularList}
-          type="sub"
-          category={category}
-          navigation={navigation}
-        />
-
-        {/* 14. Upcoming / On Air */}
-        <MovieSection
-          title={category === 'movie' ? 'Upcoming' : 'On The Air'}
-          data={upcomingList}
-          type="sub"
-          category={category}
-          navigation={navigation}
-        />
+                <MovieSection
+                    title="Laugh Out Loud"
+                    data={comedyList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
+                
+                <MovieSection
+                    title="Emotional Dramas"
+                    data={dramaList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
+                <MovieSection
+                    title={category === 'movie' ? 'Horror Movies' : 'Suspense & Crime'}
+                    data={horrorList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
+                <MovieSection
+                    title="Other Worlds"
+                    data={sciFiList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
+                <MovieSection
+                    title="Real Stories"
+                    data={docList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
+                <MovieSection
+                    title="Hidden Mysteries"
+                    data={mysteryList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
+                
+                <MovieSection
+                    title={category === 'movie' ? 'Upcoming' : 'On The Air'}
+                    data={upcomingList}
+                    variant="poster"
+                    category={category}
+                    navigation={navigation}
+                />
+            </>
+        )}
       </ScrollView>
     </View>
   );
@@ -414,19 +422,26 @@ const styles = StyleSheet.create({
   scrollViewContainer: {
     paddingBottom: SPACING.space_36,
   },
-  inputHeaderContainer: {
-    marginHorizontal: SPACING.space_36,
-    marginTop: SPACING.space_28,
-  },
   discoveryLoading: {
     height: 100,
     justifyContent: 'center',
     alignItems: 'center',
   },
   sectionLoader: {
-    height: 300,
+    height: width * 1.2,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  subSectionLoader: {
+    height: 150,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sectionsContainer: {
+      gap: SPACING.space_24,
+  },
+  contentGap: {
+    height: SPACING.space_24,
   },
   trendingHeaderControl: {
     flexDirection: 'row',
