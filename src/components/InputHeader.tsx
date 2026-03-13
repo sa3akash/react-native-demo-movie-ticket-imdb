@@ -16,22 +16,41 @@ interface InputHeaderProps {
 const InputHeader = ({ searchHandler }: InputHeaderProps) => {
   const [search, setSearch] = useState('');
 
+  const handleClear = () => {
+    setSearch('');
+    searchHandler('');
+  };
+
   return (
     <View style={styles.container}>
       <TextInput
         style={styles.input}
         value={search}
-        onChangeText={setSearch}
-        placeholder="Search your movies..."
+        onChangeText={(text) => {
+          setSearch(text);
+          searchHandler(text);
+        }}
+        placeholder="Search for movies..."
         placeholderTextColor={COLORS.WhiteRGBA15}
       />
-      <TouchableOpacity onPress={() => searchHandler(search)}>
-        <CustomIcon
-          name="search"
-          size={FONTSIZE.size_20}
-          color={COLORS.Orange}
-        />
-      </TouchableOpacity>
+      <View style={styles.iconContainer}>
+        {search.length > 0 && (
+          <TouchableOpacity onPress={handleClear} style={styles.clearIcon}>
+            <CustomIcon
+              name="close"
+              size={FONTSIZE.size_18}
+              color={COLORS.WhiteRGBA32}
+            />
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity onPress={() => searchHandler(search)}>
+          <CustomIcon
+            name="search"
+            size={FONTSIZE.size_20}
+            color={COLORS.Orange}
+          />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -40,22 +59,29 @@ export default InputHeader;
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: COLORS.WhiteRGBA15,
-    paddingVertical: SPACING.space_8,
-    paddingHorizontal: SPACING.space_24,
-    borderRadius: BORDERRADIUS.radius_25,
+    paddingVertical: SPACING.space_4,
+    paddingHorizontal: SPACING.space_20,
+    borderRadius: BORDERRADIUS.radius_25 * 2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    backgroundColor: COLORS.WhiteRGBA15,
   },
   input: {
+    flex: 1,
     color: COLORS.White,
-    width: '90%',
     fontFamily: FONTFAMILY.poppins_regular,
     fontSize: FONTSIZE.size_14,
+    height: 45,
   },
-  profile: {
-    color: COLORS.White,
+  iconContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.space_10,
+  },
+  clearIcon: {
+    padding: SPACING.space_4,
   },
 });

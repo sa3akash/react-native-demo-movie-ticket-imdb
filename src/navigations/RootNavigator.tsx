@@ -2,9 +2,14 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import TabNavigator from './TabNavigator';
 import MovieDetailsScreen from '../screens/MovieDetailsScreen';
-import TVDetailsScreen from '../screens/TVDetailsScreen';
 import SeatBookingScreen from '../screens/SeatBookingScreen';
 import ActorDetailsScreen from '../screens/ActorDetailsScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
+import SettingsDetailScreen from '../screens/SettingsDetailScreen';
+import NotificationsScreen from '../screens/NotificationsScreen';
+import SecurityScreen from '../screens/SecurityScreen';
+import AppSettingsScreen from '../screens/AppSettingsScreen';
+import TVDetailsScreen from '../screens/TVDetailsScreen';
 
 
 const Stack = createNativeStackNavigator();
@@ -43,6 +48,41 @@ const StackNavigator = () => {
       <Stack.Screen
         name="ActorDetails"
         component={ActorDetailsScreen}
+        options={{
+          animation: 'slide_from_right',
+        }}
+      />
+      <Stack.Screen
+        name="EditProfile"
+        component={EditProfileScreen}
+        options={{
+          animation: 'slide_from_right',
+        }}
+      />
+      <Stack.Screen
+        name="SettingsDetail"
+        component={SettingsDetailScreen}
+        options={{
+          animation: 'slide_from_bottom',
+        }}
+      />
+      <Stack.Screen
+        name="Notifications"
+        component={NotificationsScreen}
+        options={{
+          animation: 'slide_from_right',
+        }}
+      />
+      <Stack.Screen
+        name="Security"
+        component={SecurityScreen}
+        options={{
+          animation: 'slide_from_right',
+        }}
+      />
+      <Stack.Screen
+        name="AppSettings"
+        component={AppSettingsScreen}
         options={{
           animation: 'slide_from_right',
         }}

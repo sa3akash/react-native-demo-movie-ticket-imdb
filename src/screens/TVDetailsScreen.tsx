@@ -216,7 +216,7 @@ const TVDetailsScreen = ({ navigation, route }: any) => {
         horizontal
         data={tvData?.seasons}
         keyExtractor={(item: any) => item.id.toString()}
-        contentContainerStyle={styles.containerGap36}
+        contentContainerStyle={styles.listContainer}
         renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() => fetchSeasonDetails(item.season_number)}
@@ -250,7 +250,7 @@ const TVDetailsScreen = ({ navigation, route }: any) => {
           keyExtractor={(item: any) => item.id.toString()}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.containerGap36}
+          contentContainerStyle={styles.listContainer}
           renderItem={({ item }) => (
             <View style={styles.episodeCard}>
               <Image
@@ -273,13 +273,10 @@ const TVDetailsScreen = ({ navigation, route }: any) => {
         data={tvCastData}
         keyExtractor={(item: any) => item.id}
         horizontal
-        contentContainerStyle={styles.containerGap24}
-        renderItem={({ item, index }) => (
+        contentContainerStyle={styles.listContainer}
+        renderItem={({ item }) => (
           <CastCard
-            shouldMarginatedAround={true}
-            cardWidth={80}
-            isFirstCard={index === 0}
-            isLastCard={index === tvCastData.length - 1}
+            cardWidth={width * 0.25}
             imagePath={baseImagePath('w185', item.profile_path)}
             title={item.original_name}
             subtitle={item.character}
@@ -301,17 +298,15 @@ const TVDetailsScreen = ({ navigation, route }: any) => {
             keyExtractor={(item: any) => item.id}
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.containerGap24}
-            renderItem={({item, index}) => (
-              <View style={index === 0 ? {marginLeft: SPACING.space_24} : {}}>
-                <ReviewCard
-                  author={item.author}
-                  avatarPath={item.author_details?.avatar_path}
-                  rating={item.author_details?.rating}
-                  content={item.content}
-                  createdAt={item.created_at}
-                />
-              </View>
+            contentContainerStyle={styles.listContainer}
+            renderItem={({item}) => (
+              <ReviewCard
+                author={item.author}
+                avatarPath={item.author_details?.avatar_path}
+                rating={item.author_details?.rating}
+                content={item.content}
+                createdAt={item.created_at}
+              />
             )}
           />
         </View>
@@ -323,7 +318,7 @@ const TVDetailsScreen = ({ navigation, route }: any) => {
         keyExtractor={(item: any) => item.id}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.containerGap36}
+        contentContainerStyle={styles.listContainer}
         renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() => {
@@ -351,7 +346,7 @@ const TVDetailsScreen = ({ navigation, route }: any) => {
         keyExtractor={(item: any, index) => index.toString()}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.containerGap36}
+        contentContainerStyle={styles.listContainer}
         renderItem={({ item, index }) => (
           <TouchableOpacity
             onPress={() => {
@@ -375,15 +370,12 @@ const TVDetailsScreen = ({ navigation, route }: any) => {
             horizontal
             data={similarTVList}
             keyExtractor={(item: any) => item.id}
-            contentContainerStyle={styles.containerGap36}
-            renderItem={({ item, index }) => (
+            contentContainerStyle={styles.listContainer}
+            renderItem={({ item }) => (
               <SubMovieCard
                 title={item.original_name}
                 imageUrl={baseImagePath('w342', item.poster_path)}
-                shouldMarginatedEnd={true}
                 cardWidth={width / 3}
-                isFirstCard={index === 0}
-                isLastCard={index === similarTVList.length - 1}
                 handlePress={() => {
                   navigation.push('TVDetails', {
                     tvId: item.id,
@@ -403,15 +395,12 @@ const TVDetailsScreen = ({ navigation, route }: any) => {
             horizontal
             data={recommendationsList}
             keyExtractor={(item: any) => item.id}
-            contentContainerStyle={styles.containerGap36}
-            renderItem={({ item, index }) => (
+            contentContainerStyle={styles.listContainer}
+            renderItem={({ item }) => (
               <SubMovieCard
                 title={item.original_name}
                 imageUrl={baseImagePath('w342', item.poster_path)}
-                shouldMarginatedEnd={true}
                 cardWidth={width / 3}
-                isFirstCard={index === 0}
-                isLastCard={index === recommendationsList.length - 1}
                 handlePress={() => {
                   navigation.push('TVDetails', {
                     tvId: item.id,
@@ -440,7 +429,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.Black },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   appHeaderContainer: {
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     marginTop: SPACING.space_20 * 2,
   },
   imageBG: { width: '100%', aspectRatio: 3072 / 1727 },
@@ -474,7 +463,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTFAMILY.poppins_regular,
     fontSize: FONTSIZE.size_24,
     color: COLORS.White,
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     marginVertical: SPACING.space_15,
     textAlign: 'center',
   },
@@ -506,7 +495,7 @@ const styles = StyleSheet.create({
     marginVertical: SPACING.space_10,
   },
   infoContainer: {
-    marginHorizontal: SPACING.space_36,
+    marginHorizontal: SPACING.space_24,
     marginTop: SPACING.space_20,
   },
   rateContainer: { flexDirection: 'row', alignItems: 'center' },
@@ -521,13 +510,9 @@ const styles = StyleSheet.create({
     color: COLORS.White,
     marginTop: SPACING.space_10,
   },
-  containerGap36: {
-    gap: SPACING.space_36,
-    paddingHorizontal: SPACING.space_36,
-  },
-  containerGap24: {
-    gap: SPACING.space_24,
-    paddingHorizontal: SPACING.space_36,
+  listContainer: {
+    gap: SPACING.space_20,
+    paddingHorizontal: SPACING.space_24,
   },
   seasonBtn: {
     paddingVertical: SPACING.space_8,
